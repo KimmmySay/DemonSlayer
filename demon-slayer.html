@@ -19,7 +19,7 @@ canvas{display:block;}
 /* ── Character Select ── */
 #charSelect{position:fixed;inset:0;background:rgba(0,0,0,0.97);z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column;}
 #charSelect h1{color:#e74c3c;font-size:36px;margin-bottom:32px;text-shadow:0 0 20px rgba(231,76,60,0.6);font-family:'Georgia',serif;letter-spacing:4px;}
-#charGrid{display:grid;grid-template-columns:repeat(3,220px);gap:20px;justify-content:center;}
+#charGrid{display:grid;grid-template-columns:repeat(3,220px);gap:16px;justify-content:center;max-height:70vh;overflow-y:auto;padding:8px;}
 .charCard{padding:18px;background:rgba(20,30,50,0.8);border:2px solid rgba(100,150,200,0.3);
   border-radius:8px;cursor:pointer;transition:all 0.25s;text-align:center;}
 .charCard:hover{transform:translateY(-4px);box-shadow:0 6px 24px rgba(0,0,0,0.5);}
@@ -32,7 +32,7 @@ canvas{display:block;}
 #healthFill{height:100%;border-radius:6px;transition:width 0.3s;background:linear-gradient(90deg,#22c55e,#4ade80);width:100%;}
 #healthText{font-size:11px;color:#94a3b8;margin-top:2px;}
 #topRight{position:fixed;top:12px;right:16px;z-index:10;pointer-events:none;text-align:right;display:none;}
-#scoreDisplay{font-size:14px;color:#fbbf24;text-shadow:0 1px 4px rgba(0,0,0,0.8);}
+#scoreDisplay{font-size:14px;color:#fbbf24;text-shadow:0 1px 4px rgba(0,0,0,0.8);transition:transform 0.12s cubic-bezier(0.34,1.56,0.64,1);}
 #waveDisplay{font-size:13px;color:#cbd5e1;margin-top:2px;text-shadow:0 1px 4px rgba(0,0,0,0.8);}
 #formBar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:none;gap:5px;z-index:10;pointer-events:none;}
 .fslot{width:34px;height:34px;background:rgba(0,20,40,0.6);border:2px solid rgba(100,150,200,0.2);
@@ -50,6 +50,52 @@ canvas{display:block;}
 #goRestart{color:#00bcd4;font-size:14px;cursor:pointer;}
 #controls{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,0.4);
   z-index:10;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,0.6);display:none;text-align:center;}
+/* ── VIGNETTE OVERLAY ── */
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:8;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,0.45) 100%);
+  transition:opacity 0.3s;}
+#vignetteHit{position:fixed;inset:0;pointer-events:none;z-index:8;opacity:0;
+  background:radial-gradient(ellipse at center,transparent 30%,rgba(180,0,0,0.5) 100%);
+  transition:opacity 0.15s;}
+/* ── HIT MARKER ── */
+#hitMarker{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:12;opacity:0;transition:opacity 0.08s;}
+#hitMarker .hm-line{position:absolute;background:#fff;box-shadow:0 0 6px rgba(255,255,255,0.8);}
+#hitMarker .hm-h1{width:14px;height:2px;top:-1px;left:8px;}
+#hitMarker .hm-h2{width:14px;height:2px;top:-1px;right:8px;}
+#hitMarker .hm-v1{width:2px;height:14px;left:-1px;top:8px;}
+#hitMarker .hm-v2{width:2px;height:14px;left:-1px;bottom:8px;}
+#hitMarker.kill .hm-line{background:#ff4444;box-shadow:0 0 10px rgba(255,60,60,0.9);}
+/* ── COMBO COUNTER ── */
+#comboCounter{position:fixed;right:20px;top:50%;transform:translateY(-50%);pointer-events:none;z-index:12;
+  text-align:right;opacity:0;transition:opacity 0.3s;}
+#comboNum{font-size:52px;font-weight:900;color:#fff;text-shadow:0 0 20px rgba(255,200,50,0.6),0 2px 8px rgba(0,0,0,0.9);
+  font-family:'Georgia',serif;line-height:1;transition:transform 0.1s;}
+#comboLabel{font-size:14px;color:#fbbf24;letter-spacing:3px;text-transform:uppercase;text-shadow:0 1px 6px rgba(0,0,0,0.8);}
+#comboStyle{font-size:11px;color:#ff6b6b;letter-spacing:2px;text-transform:uppercase;margin-top:2px;
+  text-shadow:0 1px 4px rgba(0,0,0,0.8);opacity:0;transition:opacity 0.2s;}
+/* ── WAVE ANNOUNCEMENT ── */
+#waveAnnounce{position:fixed;top:35%;left:50%;transform:translate(-50%,-50%) scale(0.8);
+  font-size:48px;font-family:'Georgia',serif;color:#e74c3c;z-index:15;pointer-events:none;
+  text-shadow:0 0 30px rgba(231,76,60,0.6),0 4px 12px rgba(0,0,0,0.9);
+  opacity:0;transition:all 0.4s cubic-bezier(0.16,1,0.3,1);letter-spacing:6px;}
+#waveAnnounce.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+#waveAnnounce .waveSub{font-size:16px;color:#cbd5e1;letter-spacing:4px;margin-top:4px;display:block;}
+/* ── SCORE POPUP ── */
+.scorePopup{position:fixed;pointer-events:none;z-index:12;font-size:16px;font-weight:bold;
+  color:#fbbf24;text-shadow:0 0 8px rgba(251,191,36,0.5),0 2px 4px rgba(0,0,0,0.8);
+  animation:scorePop 0.8s ease-out forwards;}
+@keyframes scorePop{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-40px) scale(1.3);}}
+/* ── HEALTH BAR GLOW ── */
+@keyframes healthPulse{0%,100%{box-shadow:0 0 8px rgba(239,68,68,0.3);}50%{box-shadow:0 0 20px rgba(239,68,68,0.7);}}
+#healthBar.critical{animation:healthPulse 0.8s infinite;}
+/* ── CHROMATIC ABERRATION ── */
+#chromatic{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;mix-blend-mode:screen;}
+/* ── SLOW MO OVERLAY ── */
+#slowMoOverlay{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;
+  background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,30,0.3) 100%);
+  transition:opacity 0.1s;}
+/* ── FORM SWITCH FLASH ── */
+#formFlash{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;transition:opacity 0.08s;}
 </style>
 </head>
 <body>
@@ -69,6 +115,14 @@ canvas{display:block;}
 <div id="killFeed"></div>
 <div id="controls">1-0 — Select Form &nbsp;|&nbsp; LMB — Attack &nbsp;|&nbsp; WASD — Move &nbsp;|&nbsp; SHIFT — Sprint &nbsp;|&nbsp; SPACE — Jump &nbsp;|&nbsp; ESC — Character Select</div>
 <div id="breathingDebug" style="position:fixed;bottom:60px;right:16px;font-size:10px;color:rgba(0,255,200,0.6);z-index:10;pointer-events:none;display:none;font-family:monospace;"></div>
+<div id="vignette"></div>
+<div id="vignetteHit"></div>
+<div id="hitMarker"><div class="hm-line hm-h1"></div><div class="hm-line hm-h2"></div><div class="hm-line hm-v1"></div><div class="hm-line hm-v2"></div></div>
+<div id="comboCounter"><div id="comboNum">0</div><div id="comboLabel">COMBO</div><div id="comboStyle"></div></div>
+<div id="waveAnnounce"><span class="waveText"></span><span class="waveSub">SURVIVE</span></div>
+<div id="slowMoOverlay"></div>
+<div id="formFlash"></div>
+<div id="chromatic"></div>
 <div id="gameOver"><h1>YOU DIED</h1><div id="goStats"></div><div id="goRestart">Click to Restart</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="demon-slayer-characters.js"></script>
@@ -146,7 +200,7 @@ let formNameTimer=0;
 function handleFormKey(code){
   const map={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Digit5:4,Digit6:5,Digit7:6,Digit8:7,Digit9:8,Digit0:9};
   if(map[code]!==undefined&&forms.length>map[code]){
-    activeForm=map[code];formNameTimer=1.5;updateFormBar();
+    activeForm=map[code];formNameTimer=1.5;updateFormBar();formSwitchFlash();
   }
 }
 
@@ -534,8 +588,9 @@ function doSelectChar(id){
   selectedChar=CHARACTERS.find(c=>c.id===id);
   forms=selectedChar.forms;
   activeForm=0;
-  // Build viewmodel
-  buildCharArm(vmGroup,selectedChar.viewmodel);
+  // Build viewmodel — use custom builder if character has one (e.g. gun)
+  if(selectedChar.buildViewModel)selectedChar.buildViewModel(vmGroup,selectedChar.viewmodel);
+  else buildCharArm(vmGroup,selectedChar.viewmodel);
   // Update title
   const vc=selectedChar.viewmodel.vfxColor;
   const r=(vc>>16&0xff),g2=(vc>>8&0xff),b2=(vc&0xff);
@@ -579,6 +634,11 @@ function returnToCharSelect(){
   activeForm=0;formNameTimer=0;
   selectedChar=null;forms=[];
   vertVel=0;onGround=true;
+  // Reset new systems
+  hitstopTimer=0;timeScale=1.0;slowMoTimer=0;hitMarkerTimer=0;
+  resetCombo();moveVelX=0;moveVelZ=0;camPunchX=0;camPunchY=0;
+  // Clean up bullet tracers
+  for(const b of bulletTracers){scene.remove(b.mesh);}bulletTracers.length=0;
   for(const k in keys)keys[k]=false;
   attackQueued=false;
   // Reset player position
@@ -637,7 +697,7 @@ function createDemon(x,z){
     moveDir:new THREE.Vector3(Math.random()-0.5,0,Math.random()-0.5).normalize(),moveTimer:2+Math.random()*3,sc};
 }
 function spawnWave(){
-  waveQueued=false;wave++;
+  waveQueued=false;wave++;announceWave(wave);
   const ct=Math.min(3+wave*2,20);
   for(let i=0;i<ct;i++){
     let x,z,tries=0;
@@ -685,6 +745,24 @@ function spawnWaterAura(pos,radius,dur){
 }
 
 /* ═══════════════════════════════════════
+   BULLET TRACER VFX
+   ═══════════════════════════════════════ */
+const bulletTracers=[];
+function spawnBulletTracer(origin,dir,range){
+  const len=Math.min(range,3);
+  const geo=new THREE.CylinderGeometry(0.008,0.004,len,4);
+  geo.rotateX(Math.PI/2);
+  const mat=new THREE.MeshBasicMaterial({color:0xffcc44,transparent:true,opacity:0.9});
+  const m=new THREE.Mesh(geo,mat);
+  m.position.copy(origin);
+  // Orient along direction
+  const target=origin.clone().add(dir);
+  m.lookAt(target);
+  scene.add(m);
+  bulletTracers.push({mesh:m,vel:dir.clone().normalize().multiplyScalar(120),life:0.12,maxLife:0.12});
+}
+
+/* ═══════════════════════════════════════
    COMBAT
    ═══════════════════════════════════════ */
 function getAtkDir(){return new THREE.Vector3(0,0,-1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));}
@@ -700,7 +778,8 @@ function checkHits(form,hitNum){
     const dist=ppos.distanceTo(dpos);
     const toD=dpos.clone().sub(ppos).normalize();
     const dot=dir.dot(toD);
-    const inFront=f.aoe?true:(dot>0.3);
+    const aimThreshold=f.precision||0.3;
+    const inFront=f.aoe?true:(dot>aimThreshold);
     if(dist<f.range&&inFront){
       // Villain invulnerability during phase transition (PR4)
       if(VILLAINS_ENABLED&&d.villainId&&d.state==='phase_transition')continue;
@@ -709,11 +788,16 @@ function checkHits(form,hitNum){
       d.hp-=dmg;
       const kb=toD.clone().multiplyScalar(5+dmg*0.1);kb.y=2;d.vel.add(kb);
       spawnBlood(dpos,4);spawnWaterBurst(dpos,6,3,0.25);
-      // Screen shake on hit (visual only, no permanent camera shift)
+      // Screen shake on hit — directional camera punch
       screenShake=Math.max(screenShake,0.012+dmg*0.0003);
+      cameraPunch((Math.random()-0.5)*0.02, -0.01-dmg*0.0005, 1);
+      // Hitstop — brief freeze for impact feel
+      triggerHitstop(0.04+dmg*0.001);
+      showHitMarker(d.hp<=0);
+      addCombo();
       // Villain phase check (PR4)
       if(VILLAINS_ENABLED&&d.villainId&&d.hp>0){checkVillainPhase(d,ctx);}
-      if(d.hp<=0)killDemon(d,i);
+      if(d.hp<=0){killDemon(d,i);triggerSlowMo(0.15,0.3);}
       else if(!d.villainId||d.state!=='phase_transition'){d.state=d.villainId?'engage':'chase';d.atkTimer=0.5;}
       hitCount++;
       if(!f.aoe&&hitCount>=1)break;
@@ -726,8 +810,12 @@ function killDemon(d,idx){
   // Clean up villain scene objects (telegraph ring, bolt charge, glow)
   if(VILLAINS_ENABLED&&d.villainId){villainCleanupTelegraph(d);if(d._boltCharge){scene.remove(d._boltCharge);d._boltCharge=null;}if(d._glowLight){d._glowLight.intensity=1.5;d._glowLight=null;}}
   scene.remove(d.mesh);demons.splice(idx,1);
-  score+=d.villainId?50+wave*5:10+wave*2;
+  const pts=d.villainId?50+wave*5:10+wave*2;
+  score+=pts;
   document.getElementById('scoreDisplay').textContent='Score: '+score;
+  document.getElementById('scoreDisplay').style.transform='scale(1.25)';
+  setTimeout(()=>document.getElementById('scoreDisplay').style.transform='scale(1)',120);
+  spawnScorePopup(pts,innerWidth/2+60+Math.random()*40,innerHeight/2-20-Math.random()*30);
   const feed=document.getElementById('killFeed'),div=document.createElement('div');
   div.className='kmsg';
   if(d.villainId){div.style.color='#ff4466';div.textContent='\u2694 '+d.def.name+' vanquished!';}
@@ -741,6 +829,8 @@ function takeDamage(amt){
   hp=Math.max(0,hp-amt);
   document.getElementById('dmgFlash').style.opacity=1;
   setTimeout(()=>document.getElementById('dmgFlash').style.opacity=0,120);
+  enhancedDamageFeedback(amt);
+  resetCombo();
   updateHP();if(hp<=0)doGameOver();
 }
 function updateHP(){
@@ -748,6 +838,8 @@ function updateHP(){
   f.style.width=p+'%';
   f.style.background=p>50?'linear-gradient(90deg,#22c55e,#4ade80)':p>25?'linear-gradient(90deg,#f59e0b,#fbbf24)':'linear-gradient(90deg,#ef4444,#f87171)';
   document.getElementById('healthText').textContent=Math.ceil(hp)+' / '+maxHp;
+  const hb=document.getElementById('healthBar');
+  if(p<=25)hb.classList.add('critical');else hb.classList.remove('critical');
 }
 function doGameOver(){
   gameOver=true;document.exitPointerLock();
@@ -785,6 +877,159 @@ function updateFormBar(){
 }
 
 /* ═══════════════════════════════════════
+   BLOOM POST-PROCESSING (manual implementation)
+   ═══════════════════════════════════════ */
+const bloomRT1=new THREE.WebGLRenderTarget(innerWidth/2,innerHeight/2,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat});
+const bloomRT2=new THREE.WebGLRenderTarget(innerWidth/4,innerHeight/4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat});
+const bloomScene=new THREE.Scene();
+const bloomCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+// Brightness extract + blur shader
+const brightExtractMat=new THREE.ShaderMaterial({
+  uniforms:{tDiffuse:{value:null},threshold:{value:0.35}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.0);}',
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float threshold;varying vec2 vUv;
+  void main(){vec4 c=texture2D(tDiffuse,vUv);float br=dot(c.rgb,vec3(0.2126,0.7152,0.0722));
+  gl_FragColor=br>threshold?c:vec4(0.0);}`
+});
+const blurMat=new THREE.ShaderMaterial({
+  uniforms:{tDiffuse:{value:null},direction:{value:new THREE.Vector2(1,0)},resolution:{value:new THREE.Vector2(innerWidth/4,innerHeight/4)}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.0);}',
+  fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 direction;uniform vec2 resolution;varying vec2 vUv;
+  void main(){vec2 off=direction/resolution;vec4 c=vec4(0.0);
+  c+=texture2D(tDiffuse,vUv-4.0*off)*0.0162;c+=texture2D(tDiffuse,vUv-3.0*off)*0.0540;
+  c+=texture2D(tDiffuse,vUv-2.0*off)*0.1218;c+=texture2D(tDiffuse,vUv-1.0*off)*0.1954;
+  c+=texture2D(tDiffuse,vUv)*0.2252;
+  c+=texture2D(tDiffuse,vUv+1.0*off)*0.1954;c+=texture2D(tDiffuse,vUv+2.0*off)*0.1218;
+  c+=texture2D(tDiffuse,vUv+3.0*off)*0.0540;c+=texture2D(tDiffuse,vUv+4.0*off)*0.0162;
+  gl_FragColor=c;}`
+});
+// Composite shader: combine original + bloom + color grading + vignette
+const compositeMat=new THREE.ShaderMaterial({
+  uniforms:{tScene:{value:null},tBloom:{value:null},bloomStrength:{value:0.45},
+    vignetteAmount:{value:0.35},saturation:{value:1.12},contrast:{value:1.08},
+    tint:{value:new THREE.Vector3(1.0,0.97,1.05)}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.0);}',
+  fragmentShader:`uniform sampler2D tScene;uniform sampler2D tBloom;uniform float bloomStrength;
+  uniform float vignetteAmount;uniform float saturation;uniform float contrast;uniform vec3 tint;
+  varying vec2 vUv;
+  void main(){vec4 sc=texture2D(tScene,vUv);vec4 bl=texture2D(tBloom,vUv);
+  vec3 c=sc.rgb+bl.rgb*bloomStrength;
+  // Color grading — no tonemapping here since Three.js already applies ACES
+  c*=tint;
+  float lum=dot(c,vec3(0.2126,0.7152,0.0722));
+  c=mix(vec3(lum),c,saturation);
+  c=(c-0.5)*contrast+0.5;
+  gl_FragColor=vec4(clamp(c,0.0,1.0),1.0);}`
+});
+const fullscreenQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),compositeMat);
+bloomScene.add(fullscreenQuad);
+const sceneRT=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat});
+addEventListener('resize',()=>{
+  sceneRT.setSize(innerWidth,innerHeight);
+  bloomRT1.setSize(innerWidth/2,innerHeight/2);
+  bloomRT2.setSize(innerWidth/4,innerHeight/4);
+  blurMat.uniforms.resolution.value.set(innerWidth/4,innerHeight/4);
+});
+
+/* ═══════════════════════════════════════
+   HITSTOP / FREEZE FRAME SYSTEM
+   ═══════════════════════════════════════ */
+let hitstopTimer=0;
+let timeScale=1.0;
+let slowMoTimer=0;
+function triggerHitstop(duration){hitstopTimer=Math.max(hitstopTimer,duration);}
+function triggerSlowMo(duration,scale){slowMoTimer=duration;timeScale=scale;
+  document.getElementById('slowMoOverlay').style.opacity='1';}
+
+/* ═══════════════════════════════════════
+   HIT MARKER SYSTEM
+   ═══════════════════════════════════════ */
+let hitMarkerTimer=0;
+function showHitMarker(isKill){
+  const hm=document.getElementById('hitMarker');
+  hm.className=isKill?'kill':'';hm.style.opacity='1';hitMarkerTimer=isKill?0.3:0.12;
+}
+
+/* ═══════════════════════════════════════
+   COMBO SYSTEM
+   ═══════════════════════════════════════ */
+let combo=0,comboTimer=0,maxCombo=0;
+const comboStyles=['','','GOOD','GREAT','AWESOME','UNSTOPPABLE','LEGENDARY','DEMON SLAYER'];
+function addCombo(){
+  combo++;comboTimer=3.0;if(combo>maxCombo)maxCombo=combo;
+  const cn=document.getElementById('comboNum'),cc=document.getElementById('comboCounter');
+  const cs=document.getElementById('comboStyle');
+  cn.textContent=combo;cc.style.opacity='1';
+  cn.style.transform='scale(1.3)';setTimeout(()=>cn.style.transform='scale(1)',80);
+  const si=Math.min(Math.floor(combo/3),comboStyles.length-1);
+  if(comboStyles[si]){cs.textContent=comboStyles[si];cs.style.opacity='1';}
+  else{cs.style.opacity='0';}
+}
+function resetCombo(){combo=0;comboTimer=0;
+  document.getElementById('comboCounter').style.opacity='0';
+  document.getElementById('comboStyle').style.opacity='0';}
+
+/* ═══════════════════════════════════════
+   SCORE POPUP SYSTEM
+   ═══════════════════════════════════════ */
+function spawnScorePopup(amount,x,y){
+  const el=document.createElement('div');el.className='scorePopup';
+  el.textContent='+'+amount;el.style.left=x+'px';el.style.top=y+'px';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),800);
+}
+
+/* ═══════════════════════════════════════
+   WAVE ANNOUNCEMENT
+   ═══════════════════════════════════════ */
+function announceWave(num){
+  const wa=document.getElementById('waveAnnounce');
+  wa.querySelector('.waveText').textContent='WAVE '+num;
+  wa.querySelector('.waveSub').textContent=num%3===0&&num>=3?'BOSS INCOMING':'SURVIVE';
+  wa.classList.add('show');
+  setTimeout(()=>wa.classList.remove('show'),2000);
+}
+
+/* ═══════════════════════════════════════
+   ENHANCED DAMAGE FEEDBACK
+   ═══════════════════════════════════════ */
+function enhancedDamageFeedback(amt){
+  const vh=document.getElementById('vignetteHit');
+  vh.style.opacity=Math.min(1,amt/30);
+  setTimeout(()=>vh.style.opacity='0',200);
+  // Chromatic aberration via CSS filter on canvas
+  if(amt>10){
+    renderer.domElement.style.filter='hue-rotate('+Math.random()*10+'deg)';
+    setTimeout(()=>renderer.domElement.style.filter='none',100);
+  }
+}
+
+/* ═══════════════════════════════════════
+   FORM SWITCH FLASH
+   ═══════════════════════════════════════ */
+function formSwitchFlash(){
+  if(!selectedChar)return;
+  const vc=selectedChar.viewmodel.vfxColor;
+  const r=(vc>>16&0xff),g2=(vc>>8&0xff),b2=(vc&0xff);
+  const ff=document.getElementById('formFlash');
+  ff.style.background='radial-gradient(ellipse at center,rgba('+r+','+g2+','+b2+',0.15) 0%,transparent 70%)';
+  ff.style.opacity='1';setTimeout(()=>ff.style.opacity='0',150);
+}
+
+/* ═══════════════════════════════════════
+   MOVEMENT ACCELERATION
+   ═══════════════════════════════════════ */
+let moveVelX=0,moveVelZ=0;
+const moveAccel=18,moveDecel=12;
+
+/* ═══════════════════════════════════════
+   DIRECTIONAL CAMERA PUNCH
+   ═══════════════════════════════════════ */
+let camPunchX=0,camPunchY=0;
+function cameraPunch(dirX,dirY,strength){
+  camPunchX+=dirX*strength;camPunchY+=dirY*strength;
+}
+
+/* ═══════════════════════════════════════
    START GAME
    ═══════════════════════════════════════ */
 function startGame(){
@@ -801,28 +1046,55 @@ let prevTime=performance.now();
 
 function animate(){
   requestAnimationFrame(animate);
-  const now=performance.now();let dt=(now-prevTime)/1000;prevTime=now;if(dt>0.1)dt=0.1;
+  const now=performance.now();let rawDt=(now-prevTime)/1000;prevTime=now;if(rawDt>0.1)rawDt=0.1;
+
+  // ── Hitstop: freeze game briefly on hit ──
+  if(hitstopTimer>0){hitstopTimer-=rawDt;renderer.render(scene,camera);return;}
+
+  // ── Slow motion ──
+  if(slowMoTimer>0){slowMoTimer-=rawDt;if(slowMoTimer<=0){timeScale=1.0;document.getElementById('slowMoOverlay').style.opacity='0';}}
+  let dt=rawDt*timeScale;
+
   if(!locked||!selectedChar){renderer.render(scene,camera);return;}
   if(gameOver){renderer.render(scene,camera);return;}
   const time=now/1000;
+
+  // ── Hit marker timer ──
+  if(hitMarkerTimer>0){hitMarkerTimer-=rawDt;if(hitMarkerTimer<=0)document.getElementById('hitMarker').style.opacity='0';}
+
+  // ── Combo timer ──
+  if(comboTimer>0){comboTimer-=rawDt;if(comboTimer<=0)resetCombo();}
+
+  // ── Camera punch decay ──
+  camPunchX*=Math.max(0,1-rawDt*15);camPunchY*=Math.max(0,1-rawDt*15);
+  if(Math.abs(camPunchX)<0.0001)camPunchX=0;if(Math.abs(camPunchY)<0.0001)camPunchY=0;
 
   // ── Update context ──
   ctx.dt=dt;ctx.time=time;ctx.atkAnim=atkAnim;
   ctx.dashSpeed=0;ctx.jumpBoost=0;ctx.deadCalmActive=false;
   if(selectedChar.specialUpdate)selectedChar.specialUpdate(dt,ctx);
 
-  // ── Movement ──
+  // ── Movement with acceleration ──
   const sprint=keys['ShiftLeft']||keys['ShiftRight'];
-  const moveSpd=ctx.dashSpeed>0?ctx.dashSpeed:5*(sprint?1.8:1);
+  const targetSpd=ctx.dashSpeed>0?ctx.dashSpeed:5*(sprint?1.8:1);
   const fwd=new THREE.Vector3(0,0,-1).applyQuaternion(yawObj.quaternion);
   const str=new THREE.Vector3(1,0,0).applyQuaternion(yawObj.quaternion);
   fwd.y=0;fwd.normalize();str.y=0;str.normalize();
-  vel.set(0,0,0);
-  if(ctx.dashSpeed>0){vel.add(fwd);}
-  else{if(keys['KeyW'])vel.add(fwd);if(keys['KeyS'])vel.sub(fwd);
-    if(keys['KeyD'])vel.add(str);if(keys['KeyA'])vel.sub(str);}
-  const moving=vel.length()>0.01;
-  if(moving)vel.normalize().multiplyScalar(moveSpd*dt);
+  // Target velocity from input
+  let targetX=0,targetZ=0;
+  if(ctx.dashSpeed>0){targetX=fwd.x*targetSpd;targetZ=fwd.z*targetSpd;}
+  else{
+    let inputDir=new THREE.Vector3();
+    if(keys['KeyW'])inputDir.add(fwd);if(keys['KeyS'])inputDir.sub(fwd);
+    if(keys['KeyD'])inputDir.add(str);if(keys['KeyA'])inputDir.sub(str);
+    if(inputDir.lengthSq()>0.01){inputDir.normalize();targetX=inputDir.x*targetSpd;targetZ=inputDir.z*targetSpd;}
+  }
+  // Smooth acceleration/deceleration
+  const accel=targetX!==0||targetZ!==0?moveAccel:moveDecel;
+  moveVelX+=(targetX-moveVelX)*Math.min(1,accel*dt);
+  moveVelZ+=(targetZ-moveVelZ)*Math.min(1,accel*dt);
+  const moving=Math.abs(moveVelX)>0.05||Math.abs(moveVelZ)>0.05;
+  vel.set(moveVelX*dt,0,moveVelZ*dt);
   if(keys['Space']&&onGround){vertVel=7;onGround=false;}
   if(ctx.jumpBoost>0)vertVel=Math.max(vertVel,ctx.jumpBoost);
   vertVel-=18*dt;
@@ -905,8 +1177,8 @@ function animate(){
     const f=atkAnim.form;
     wg.material.opacity=0.35+Math.sin(time*15)*0.15;
 
-    // VFX trail from blade during attack
-    if(Math.random()<0.6){
+    // VFX trail from blade during attack (skip for gun characters)
+    if(!selectedChar.isGunChar&&Math.random()<0.6){
       const btp=camera.getWorldPosition(new THREE.Vector3());
       const bdir=getAtkDir();
       const wpos=btp.add(bdir.multiplyScalar(1+Math.random()*0.5)).add(new THREE.Vector3((Math.random()-0.5)*0.3,Math.random()*0.3-0.1,(Math.random()-0.5)*0.3));
@@ -949,6 +1221,13 @@ function animate(){
     a.mesh.scale.setScalar(1+prog*2);a.mesh.material.opacity=0.5*(1-prog);
     if(a.life<=0){scene.remove(a.mesh);waterAuras.splice(i,1);}
   }
+  // ── Bullet tracers ──
+  for(let i=bulletTracers.length-1;i>=0;i--){
+    const b=bulletTracers[i];b.life-=dt;
+    b.mesh.position.addScaledVector(b.vel,dt);
+    b.mesh.material.opacity=Math.max(0,(b.life/b.maxLife)*0.9);
+    if(b.life<=0){scene.remove(b.mesh);bulletTracers.splice(i,1);}
+  }
   // ── Villain projectiles (PR3) ──
   if(VILLAINS_ENABLED)updateVillainProjectiles(dt);
 
@@ -959,20 +1238,50 @@ function animate(){
   // ── Villain debug overlay (PR5) ──
   if(VILLAINS_ENABLED)renderVillainDebug(camera,demons);
 
-  // ── Screen shake (visual only — save/restore so it never drifts) ──
+  // ── Screen shake + camera punch (visual only — save/restore so it never drifts) ──
   let _shX=0,_shY=0;
   if(screenShake>0.001){
     _shX=(Math.random()-0.5)*screenShake;
     _shY=(Math.random()-0.5)*screenShake*0.5;
-    pitchObj.rotation.x+=_shX;
-    yawObj.rotation.y+=_shY;
     screenShake*=0.88;
   }
-  // ── Render ──
-  renderer.autoClear=false;renderer.clear();
-  renderer.render(scene,camera);renderer.clearDepth();renderer.render(vmScene,vmCamera);
+  _shX+=camPunchX;_shY+=camPunchY;
+  if(_shX||_shY){pitchObj.rotation.x+=_shX;yawObj.rotation.y+=_shY;}
+
+  // ── Render with bloom post-processing ──
+  renderer.autoClear=false;
+  // 1. Render world scene to texture
+  renderer.setRenderTarget(sceneRT);renderer.clear();renderer.render(scene,camera);
+  // 2. Render viewmodel on top (autoClear OFF so world isn't wiped)
+  renderer.clearDepth();renderer.render(vmScene,vmCamera);
+  renderer.setRenderTarget(null);
   renderer.autoClear=true;
-  // Restore camera after shake
+
+  // 3. Extract bright areas for bloom
+  fullscreenQuad.material=brightExtractMat;
+  brightExtractMat.uniforms.tDiffuse.value=sceneRT.texture;
+  renderer.setRenderTarget(bloomRT1);renderer.clear();renderer.render(bloomScene,bloomCamera);
+
+  // 4. Blur horizontal
+  fullscreenQuad.material=blurMat;
+  blurMat.uniforms.tDiffuse.value=bloomRT1.texture;
+  blurMat.uniforms.direction.value.set(1,0);
+  renderer.setRenderTarget(bloomRT2);renderer.clear();renderer.render(bloomScene,bloomCamera);
+
+  // 5. Blur vertical
+  blurMat.uniforms.tDiffuse.value=bloomRT2.texture;
+  blurMat.uniforms.direction.value.set(0,1);
+  renderer.setRenderTarget(bloomRT1);renderer.clear();renderer.render(bloomScene,bloomCamera);
+
+  // 6. Composite: original + bloom + color grading
+  fullscreenQuad.material=compositeMat;
+  compositeMat.uniforms.tScene.value=sceneRT.texture;
+  compositeMat.uniforms.tBloom.value=bloomRT1.texture;
+  // Dynamic bloom during attacks
+  compositeMat.uniforms.bloomStrength.value=atkAnim.active?0.8:0.55;
+  renderer.setRenderTarget(null);renderer.clear();renderer.render(bloomScene,bloomCamera);
+
+  // Restore camera after shake + punch
   if(_shX||_shY){pitchObj.rotation.x-=_shX;yawObj.rotation.y-=_shY;}
 }
 animate();

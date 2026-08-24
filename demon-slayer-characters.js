@@ -583,5 +583,288 @@ const CHARACTERS=[
     animateForms:animWave,specialUpdate:specialWave,
     onAttackStart:function(f,ctx){const pp=ctx.gp();
       if(f===1)ctx.spawnAura(pp,1.2,0.5);if(f===4)ctx.spawnAura(pp,1.5,0.7);if(f===7)ctx.spawnAura(pp,2,0.8);if(f===8)ctx.spawnAura(pp,0.6,0.4);}
+  },
+
+  /* ═══════════════════════════════════════════════════════════════
+     GENYA SHINAZUGAWA — Shotgun + Demon Eating
+     ═══════════════════════════════════════════════════════════════ */
+  {
+    id:'genya',name:'Genya Shinazugawa',breathingStyle:'Repetition Shooting',
+    description:'Demon-slaying shotgun — raw power over technique',
+    isGunChar:true,
+    viewmodel:{sleeve:0x2a2a2a,blade:0x333333,edge:0x444444,glow:0xff6600,aura:0xff8833,
+      vfxColor:0xff6600,wrap:0x1a1a1a,wrapBand:0x442200,tsuba:0x222222,pommel:0x3a2a1a,
+      accent:0x1a1a1a,skin:0xd4a574,
+      // Gun-specific colors
+      gunMetal:0x2a2a2e,gunWood:0x5a3a1a,gunBarrel:0x1a1a1e,gunAccent:0x884400},
+    forms:[
+      {name:"Buckshot",dmg:30,range:18,dur:0.25,aoe:false,precision:0.85,gunType:'shotgun'},
+      {name:"Double Tap",dmg:20,range:25,dur:0.35,aoe:false,precision:0.9,gunType:'pistol',hits:2},
+      {name:"Slug Round",dmg:55,range:40,dur:0.3,aoe:false,precision:0.95,gunType:'slug'},
+      {name:"Demon Fang Burst",dmg:40,range:15,dur:0.4,aoe:true,precision:0.5,gunType:'spread'},
+      {name:"Piercing Shot",dmg:45,range:50,dur:0.35,aoe:false,precision:0.97,gunType:'pierce'},
+      {name:"Explosive Shell",dmg:60,range:30,dur:0.5,aoe:true,precision:0.8,gunType:'explosive'},
+      {name:"Rapid Fire",dmg:12,range:22,dur:0.6,aoe:false,precision:0.8,gunType:'rapid',hits:6},
+      {name:"Ricochet",dmg:35,range:35,dur:0.4,aoe:true,precision:0.7,gunType:'ricochet'},
+      {name:"Blood Bullet Barrage",dmg:18,range:30,dur:0.8,aoe:true,precision:0.6,gunType:'barrage',hits:8},
+      {name:"Nichirin Demon Devourer",dmg:120,range:50,dur:0.7,aoe:true,precision:0.5,gunType:'ultimate'}
+    ],
+    buildViewModel:buildGunArm,
+    animateForms:animGun,
+    specialUpdate:specialGun,
+    onAttackStart:function(f,ctx){
+      const pp=ctx.gp();
+      if(f===5)ctx.spawnAura(pp,1.5,0.4);
+      if(f===9){ctx.spawnAura(pp,2.0,0.5);ctx.spawnAura(pp,1.0,0.3);}
+    }
   }
 ];
+
+/* ═══════════════════════════════════════════════════════════════
+   GUN VIEWMODEL BUILDER — builds arm + shotgun instead of katana
+   ═══════════════════════════════════════════════════════════════ */
+function buildGunArm(vmG,c){
+  while(vmG.children.length)vmG.remove(vmG.children[0]);
+  const arm=new THREE.Group();
+  const slM=new THREE.MeshStandardMaterial({color:c.sleeve,roughness:0.7});
+  const skM=new THREE.MeshStandardMaterial({color:c.skin||0xd4a574,roughness:0.6});
+  const gunMetalM=new THREE.MeshStandardMaterial({color:c.gunMetal||0x2a2a2e,metalness:0.8,roughness:0.25});
+  const gunBarrelM=new THREE.MeshStandardMaterial({color:c.gunBarrel||0x1a1a1e,metalness:0.9,roughness:0.15});
+  const gunWoodM=new THREE.MeshStandardMaterial({color:c.gunWood||0x5a3a1a,roughness:0.7});
+  const gunAccentM=new THREE.MeshStandardMaterial({color:c.gunAccent||0x884400,metalness:0.4,roughness:0.5});
+
+  // Forearm (sleeve)
+  const forearm=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.038,0.20,8),slM);
+  forearm.position.y=0;arm.add(forearm);
+  // Wrist
+  const wrist=new THREE.Mesh(new THREE.CylinderGeometry(0.024,0.028,0.04,8),skM);
+  wrist.position.y=0.12;arm.add(wrist);
+  // Hand gripping gun
+  const hand=new THREE.Group();hand.position.y=0.16;arm.add(hand);
+  hand.add(new THREE.Mesh(new THREE.BoxGeometry(0.05,0.035,0.045),skM));
+  for(let i=0;i<4;i++){const fg=new THREE.Mesh(new THREE.BoxGeometry(0.052,0.014,0.016),skM);
+    fg.position.set(0,-0.008+i*0.011,0.02);hand.add(fg);}
+  const th=new THREE.Mesh(new THREE.BoxGeometry(0.018,0.03,0.02),skM);
+  th.position.set(-0.028,0.008,0.005);hand.add(th);
+
+  // ── SHOTGUN ──
+  const gun=new THREE.Group();hand.add(gun);
+
+  // Receiver / action body
+  const receiver=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.05,0.16),gunMetalM);
+  receiver.position.set(0,0.01,0.06);gun.add(receiver);
+
+  // Double barrel
+  const barrel1=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.013,0.38,8),gunBarrelM);
+  barrel1.rotation.x=Math.PI/2;barrel1.position.set(-0.01,0.025,0.28);gun.add(barrel1);
+  const barrel2=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.013,0.38,8),gunBarrelM);
+  barrel2.rotation.x=Math.PI/2;barrel2.position.set(0.01,0.025,0.28);gun.add(barrel2);
+
+  // Barrel shroud / rib
+  const rib=new THREE.Mesh(new THREE.BoxGeometry(0.008,0.008,0.34),gunMetalM);
+  rib.position.set(0,0.04,0.26);gun.add(rib);
+
+  // Barrel tip (muzzle)
+  const muzzleRing=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.016,0.015,10),gunMetalM);
+  muzzleRing.rotation.x=Math.PI/2;muzzleRing.position.set(0,0.025,0.47);gun.add(muzzleRing);
+
+  // Forend (front grip — wood)
+  const forend=new THREE.Mesh(new THREE.BoxGeometry(0.042,0.035,0.12),gunWoodM);
+  forend.position.set(0,-0.01,0.14);gun.add(forend);
+
+  // Grip
+  const grip=new THREE.Mesh(new THREE.BoxGeometry(0.032,0.08,0.035),gunWoodM);
+  grip.position.set(0,-0.05,-0.02);grip.rotation.x=0.25;gun.add(grip);
+
+  // Trigger guard
+  const tgOuter=new THREE.Mesh(new THREE.TorusGeometry(0.018,0.003,6,10,Math.PI),gunMetalM);
+  tgOuter.position.set(0,-0.025,0.01);tgOuter.rotation.y=Math.PI/2;tgOuter.rotation.x=-0.3;gun.add(tgOuter);
+
+  // Trigger
+  const trigger=new THREE.Mesh(new THREE.BoxGeometry(0.006,0.018,0.006),gunMetalM);
+  trigger.position.set(0,-0.02,0.01);gun.add(trigger);
+
+  // Stock (wooden)
+  const stock=new THREE.Mesh(new THREE.BoxGeometry(0.038,0.06,0.14),gunWoodM);
+  stock.position.set(0,-0.02,-0.12);stock.rotation.x=-0.08;gun.add(stock);
+  // Stock butt pad
+  const buttPad=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.065,0.012),new THREE.MeshStandardMaterial({color:0x111111,roughness:0.9}));
+  buttPad.position.set(0,-0.025,-0.19);gun.add(buttPad);
+
+  // Side accent strips on receiver
+  const strip1=new THREE.Mesh(new THREE.BoxGeometry(0.042,0.004,0.08),gunAccentM);
+  strip1.position.set(0,0.035,0.04);gun.add(strip1);
+
+  // Nichirin engravings glow (subtle)
+  const engraveGlow=new THREE.Mesh(new THREE.BoxGeometry(0.042,0.003,0.06),
+    new THREE.MeshBasicMaterial({color:c.glow,transparent:true,opacity:0.12}));
+  engraveGlow.position.set(0,0.037,0.05);gun.add(engraveGlow);
+
+  // Muzzle flash mesh (hidden by default)
+  const muzzleFlash=new THREE.Mesh(new THREE.SphereGeometry(0.06,6,6),
+    new THREE.MeshBasicMaterial({color:0xffaa22,transparent:true,opacity:0}));
+  muzzleFlash.position.set(0,0.025,0.50);gun.add(muzzleFlash);
+
+  // Muzzle flash light (hidden by default)
+  const muzzleLight=new THREE.PointLight(0xff8800,0,8);
+  muzzleLight.position.copy(muzzleFlash.position);gun.add(muzzleLight);
+
+  // Weapon glow (used by existing systems for attack feedback)
+  const wg=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.05,0.4),
+    new THREE.MeshBasicMaterial({color:c.glow,transparent:true,opacity:0}));
+  wg.position.set(0,0.025,0.28);gun.add(wg);
+
+  // Position: gun held at hip/chest level, slightly right
+  arm.position.set(0.18,-0.35,-0.30);arm.rotation.set(-0.3,0,-0.2);
+
+  vmG.add(arm);vmG._arm=arm;vmG._bp=arm.position.clone();
+  vmG._brx=arm.rotation.x;vmG._brz=arm.rotation.z;vmG._wg=wg;
+  vmG._muzzleFlash=muzzleFlash;vmG._muzzleLight=muzzleLight;vmG._gun=gun;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GUN ANIMATIONS — recoil-based per form
+   ═══════════════════════════════════════════════════════════════ */
+function animGun(f,t,arm,bp,brx,brz,atk,ctx){
+  const form=ctx.forms[f];
+  const gType=form.gunType||'shotgun';
+
+  // Muzzle flash control
+  const vmG=arm.parent;
+  const mf=vmG._muzzleFlash,ml=vmG._muzzleLight;
+
+  if(gType==='rapid'||gType==='barrage'){
+    // Rapid fire: many small recoil pulses
+    const hits=form.hits||6;
+    const interval=1.0/hits;
+    const pulse=t%interval/interval;
+    const kick=pulse<0.3?pulse/0.3:1-(pulse-0.3)/0.7;
+    arm.position.set(bp.x,bp.y+kick*0.015,bp.z+kick*0.04);
+    arm.rotation.x=brx-kick*0.08;arm.rotation.z=brz+kick*0.02;arm.rotation.y=0;
+    // Multi-hit
+    const hitIdx=Math.floor(t*hits);
+    if(!atk._lastHit)atk._lastHit=-1;
+    if(hitIdx>atk._lastHit&&hitIdx<hits){atk._lastHit=hitIdx;ctx.checkHits(f,hitIdx);}
+    // Flash on each pulse start
+    if(mf){mf.material.opacity=kick>0.5?0.8:0;if(ml)ml.intensity=kick>0.5?4:0;}
+  }else if(gType==='pistol'){
+    // Double tap: two distinct kicks
+    const hits=form.hits||2;
+    const interval=1.0/hits;
+    const pulse=t%interval/interval;
+    const kick=pulse<0.2?pulse/0.2:Math.max(0,1-(pulse-0.2)/0.5);
+    arm.position.set(bp.x-kick*0.01,bp.y+kick*0.01,bp.z+kick*0.05);
+    arm.rotation.x=brx-kick*0.12;arm.rotation.z=brz;arm.rotation.y=kick*0.03;
+    const hitIdx=Math.floor(t*hits);
+    if(!atk._lastHit)atk._lastHit=-1;
+    if(hitIdx>atk._lastHit&&hitIdx<hits){atk._lastHit=hitIdx;ctx.checkHits(f,hitIdx);}
+    if(mf){mf.material.opacity=kick>0.6?0.9:0;if(ml)ml.intensity=kick>0.6?5:0;}
+  }else if(gType==='slug'||gType==='pierce'){
+    // Single heavy shot with big recoil
+    if(t<0.15){const e=t/0.15;
+      arm.position.set(bp.x,bp.y+e*0.02,bp.z+e*0.08);
+      arm.rotation.x=brx-e*0.2;arm.rotation.z=brz+e*0.03;arm.rotation.y=-e*0.04;
+      if(mf){mf.material.opacity=0.95;mf.scale.setScalar(1.3);if(ml)ml.intensity=6;}
+      if(!atk.hitDone&&e>0.5){ctx.checkHits(f,0);atk.hitDone=true;}
+    }else{const r=(t-0.15)/0.85,e=1-Math.pow(1-r,3);
+      arm.position.set(bp.x,bp.y+0.02*(1-e),bp.z+0.08*(1-e));
+      arm.rotation.x=brx-0.2*(1-e);arm.rotation.z=brz+0.03*(1-e);arm.rotation.y=-0.04*(1-e);
+      if(mf){mf.material.opacity=Math.max(0,0.6-r*2);mf.scale.setScalar(1);if(ml)ml.intensity=Math.max(0,4-r*8);}
+    }
+  }else if(gType==='spread'){
+    // Wide spread shot — gun lifts and kicks
+    if(t<0.2){const e=t/0.2;
+      arm.position.set(bp.x-e*0.03,bp.y+e*0.03,bp.z+e*0.07);
+      arm.rotation.x=brx-e*0.18;arm.rotation.z=brz-e*0.08;arm.rotation.y=e*0.05;
+      if(mf){mf.material.opacity=0.95;mf.scale.setScalar(1.8);if(ml)ml.intensity=7;}
+      if(!atk.hitDone&&e>0.6){ctx.checkHits(f,0);atk.hitDone=true;}
+    }else{const r=(t-0.2)/0.8,e=r*r*(3-2*r);
+      arm.position.set(bp.x-0.03*(1-e),bp.y+0.03*(1-e),bp.z+0.07*(1-e));
+      arm.rotation.x=brx-0.18*(1-e);arm.rotation.z=brz-0.08*(1-e);arm.rotation.y=0.05*(1-e);
+      if(mf){mf.material.opacity=Math.max(0,0.5-r*1.5);mf.scale.setScalar(1);if(ml)ml.intensity=Math.max(0,3-r*6);}
+    }
+  }else if(gType==='explosive'){
+    // Explosive shell — heavy kick + screen shake
+    if(t<0.12){const e=t/0.12;
+      arm.position.set(bp.x,bp.y+e*0.04,bp.z+e*0.1);
+      arm.rotation.x=brx-e*0.25;arm.rotation.z=brz+e*0.05;arm.rotation.y=0;
+      if(mf){mf.material.opacity=1.0;mf.scale.setScalar(2.0);if(ml)ml.intensity=8;}
+      if(!atk.hitDone&&e>0.5){ctx.checkHits(f,0);atk.hitDone=true;}
+    }else{const r=(t-0.12)/0.88,e=1-Math.pow(1-r,2);
+      arm.position.set(bp.x,bp.y+0.04*(1-e),bp.z+0.1*(1-e));
+      arm.rotation.x=brx-0.25*(1-e);arm.rotation.z=brz+0.05*(1-e);arm.rotation.y=0;
+      if(mf){mf.material.opacity=Math.max(0,0.8-r*2);mf.scale.setScalar(1);if(ml)ml.intensity=Math.max(0,5-r*10);}
+    }
+  }else if(gType==='ultimate'){
+    // Nichirin Demon Devourer — massive channeled blast
+    if(t<0.1){const e=t/0.1; // Charge up
+      arm.position.set(bp.x,bp.y-e*0.02,bp.z-e*0.03);
+      arm.rotation.x=brx+e*0.05;arm.rotation.z=brz;arm.rotation.y=0;
+      if(mf){mf.material.opacity=e*0.5;mf.scale.setScalar(0.5+e);
+        mf.material.color.setHex(0xff2200);if(ml){ml.intensity=e*3;ml.color.setHex(0xff4400);}}
+    }else if(t<0.25){const e=(t-0.1)/0.15; // Fire
+      arm.position.set(bp.x,bp.y-0.02+e*0.06,bp.z-0.03+e*0.15);
+      arm.rotation.x=brx+0.05-e*0.35;arm.rotation.z=brz+e*0.06;arm.rotation.y=-e*0.05;
+      if(mf){mf.material.opacity=1.0;mf.scale.setScalar(2.5);
+        mf.material.color.setHex(0xff4400);if(ml){ml.intensity=10;ml.color.setHex(0xff6600);}}
+      if(!atk.hitDone&&e>0.5){ctx.checkHits(f,0);atk.hitDone=true;}
+    }else{const r=(t-0.25)/0.75,e=1-Math.pow(1-r,3); // Recover
+      arm.position.set(bp.x,bp.y+0.04*(1-e),bp.z+0.12*(1-e));
+      arm.rotation.x=brx-0.30*(1-e);arm.rotation.z=brz+0.06*(1-e);arm.rotation.y=-0.05*(1-e);
+      if(mf){mf.material.opacity=Math.max(0,0.9-r*2);mf.scale.setScalar(1);
+        mf.material.color.setHex(0xffaa22);if(ml){ml.intensity=Math.max(0,6-r*12);ml.color.setHex(0xff8800);}}
+    }
+    // Spawn VFX throughout
+    if(t>0.1&&Math.random()<0.7){
+      const pp=ctx.gp(),dir=ctx.gd();
+      ctx.spawnBurst(pp.add(dir.multiplyScalar(2)),3,2,0.3);
+    }
+  }else if(gType==='ricochet'){
+    // Ricochet — single shot that "bounces"
+    if(t<0.15){const e=t/0.15;
+      arm.position.set(bp.x+e*0.01,bp.y+e*0.015,bp.z+e*0.06);
+      arm.rotation.x=brx-e*0.14;arm.rotation.z=brz;arm.rotation.y=e*0.02;
+      if(mf){mf.material.opacity=0.9;if(ml)ml.intensity=5;}
+      if(!atk.hitDone&&e>0.6){ctx.checkHits(f,0);atk.hitDone=true;}
+    }else{const r=(t-0.15)/0.85,e=r*r*(3-2*r);
+      arm.position.set(bp.x+0.01*(1-e),bp.y+0.015*(1-e),bp.z+0.06*(1-e));
+      arm.rotation.x=brx-0.14*(1-e);arm.rotation.z=brz;arm.rotation.y=0.02*(1-e);
+      if(mf){mf.material.opacity=Math.max(0,0.5-r*1.5);if(ml)ml.intensity=Math.max(0,3-r*6);}
+    }
+  }else{
+    // Default shotgun blast
+    if(t<0.15){const e=t/0.15;
+      arm.position.set(bp.x,bp.y+e*0.025,bp.z+e*0.07);
+      arm.rotation.x=brx-e*0.16;arm.rotation.z=brz+e*0.04;arm.rotation.y=0;
+      if(mf){mf.material.opacity=0.95;mf.scale.setScalar(1.5);if(ml)ml.intensity=6;}
+      if(!atk.hitDone&&e>0.5){ctx.checkHits(f,0);atk.hitDone=true;}
+    }else{const r=(t-0.15)/0.85,e=1-Math.pow(1-r,3);
+      arm.position.set(bp.x,bp.y+0.025*(1-e),bp.z+0.07*(1-e));
+      arm.rotation.x=brx-0.16*(1-e);arm.rotation.z=brz+0.04*(1-e);arm.rotation.y=0;
+      if(mf){mf.material.opacity=Math.max(0,0.6-r*2);mf.scale.setScalar(1);if(ml)ml.intensity=Math.max(0,4-r*8);}
+    }
+  }
+}
+
+/* ── Gun special update — muzzle flash VFX spawning ── */
+function specialGun(dt,ctx){
+  const atk=ctx.atkAnim;if(!atk.active)return;
+  const t=1-atk.time/atk.dur;
+  const form=ctx.forms[atk.form];
+  // Spawn muzzle fire particles during early frames
+  if(t<0.3&&Math.random()<0.4){
+    const pp=ctx.gp(),dir=ctx.gd();
+    const muzzlePos=pp.add(dir.multiplyScalar(1.2)).add(new THREE.Vector3(0,0.3,0));
+    const sparkVel=dir.clone().multiplyScalar(8+Math.random()*6).add(
+      new THREE.Vector3((Math.random()-0.5)*3,Math.random()*2,(Math.random()-0.5)*3));
+    ctx.spawnVFX(muzzlePos,sparkVel,0.1+Math.random()*0.08,0.015+Math.random()*0.01);
+  }
+  // Spawn bullet tracer at shot moment
+  if(!atk._tracerSpawned&&t>0.08&&t<0.3){
+    atk._tracerSpawned=true;
+    if(typeof spawnBulletTracer==='function'){
+      const pp2=ctx.gp(),dir2=ctx.gd();
+      spawnBulletTracer(pp2.add(dir2.multiplyScalar(1)),dir2,form.range||30);
+    }
+  }
+}
